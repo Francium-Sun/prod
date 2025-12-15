@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>党建引领管理后台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script>
+tailwind.config = {
+theme: {
+extend: {
+colors: {
+primary: '#1E40AF',
+secondary: '#FACC15'
+},
+borderRadius: {
+'none': '0px',
+'sm': '2px',
+'DEFAULT': '4px',
+'md': '8px',
+'lg': '12px',
+'xl': '16px',
+'2xl': '20px',
+'3xl': '24px',
+'full': '9999px',
+'button': '4px'
+}
+}
+}
+}
+</script>
+<style>
+body {
+font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+background-color: #f9fafb;
+color: #111827;
+min-height: 1024px;
+}
+.font-logo {
+font-family: 'Pacifico', cursive;
+}
+.tab-slider::-webkit-scrollbar {
+display: none;
+}
+.audio-player-icon {
+width: 24px;
+height: 24px;
+display: flex;
+justify-content: center;
+align-items: center;
+}
+.draggable {
+cursor: move;
+}
+#editor:focus, #addEditor:focus {
+outline: none;
+}
+.toolbar-btn {
+width: 32px;
+height: 32px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.toolbar-btn:hover {
+background-color: #e5e7eb;
+}
+.toolbar-btn.active {
+background-color: #dbeafe;
+color: #1E40AF;
+}
+[contenteditable]:empty:before {
+content: attr(placeholder);
+color: #9ca3af;
+}
+</style>
+</head>
+<body class="flex">
+<!-- 左侧导航 -->
+<aside class="w-[240px] bg-white shadow-md h-screen sticky top-0 overflow-y-auto">
+<div class="p-6 border-b border-gray-200">
+<h1 class="text-2xl font-logo text-primary">logo</h1>
+</div>
+<nav class="py-4">
+<ul class="space-y-1">
+<li>
+<a href="#" class="block px-6 py-3 text-gray-700 hover:bg-blue-50 hover:text-primary transition-colors duration-200">内容管理</a>
+<ul class="ml-6 mt-1 space-y-1">
+<li><a href="#" class="block px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 hover:text-primary rounded-md">党建内容列表</a></li>
+</ul>
+</li>
+<li>
+<a href="#" class="block px-6 py-3 text-gray-700 hover:bg-blue-50 hover:text-primary transition-colors duration-200">分类设置</a>
+</li>
+<li>
+<a href="#" class="block px-6 py-3 text-gray-700 hover:bg-blue-50 hover:text-primary transition-colors duration-200">用户积分管理</a>
+</li>
+<li>
+<a href="#" class="block px-6 py-3 text-gray-700 hover:bg-blue-50 hover:text-primary transition-colors duration-200">数据统计分析</a>
+</li>
+</ul>
+</nav>
+</aside>
+<!-- 主体内容 -->
+<main class="flex-1 p-8 max-w-[1200px] mx-auto">
+<!-- 面包屑导航 -->
+<div class="mb-6 text-sm text-gray-500">
+<span>党建内容列表</span>
+</div>
+<!-- 页面标题 -->
+<div class="flex justify-between items-center mb-6">
+<h2 class="text-2xl font-semibold text-gray-800">党建引领列表</h2>
+<button id="addContentBtn" class="!rounded-button whitespace-nowrap bg-primary text-white px-4 py-2 hover:bg-blue-700 transition-colors duration-200">新增内容</button>
+</div>
+<!-- 搜索过滤区 -->
+<div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">标题关键词</label>
+<input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入标题关键词">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">分类筛选</label>
+<div class="relative">
+<button class="w-full px-3 py-2 text-left border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent flex justify-between items-center">
+<span>请选择分类</span>
+<i class="fas fa-chevron-down text-gray-500 ml-2"></i>
+</button>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">发布日期范围</label>
+<div class="flex space-x-2">
+<input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+<span class="self-center">-</span>
+<input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+</div>
+</div>
+</div>
+<div class="mt-4 flex justify-end space-x-3">
+<button class="!rounded-button whitespace-nowrap px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors duration-200">重置</button>
+<button class="!rounded-button whitespace-nowrap px-4 py-2 bg-primary text-white hover:bg-blue-700 transition-colors duration-200">搜索</button>
+</div>
+</div>
+<!-- 内容列表 -->
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+<table class="min-w-full divide-y divide-gray-200">
+<thead class="bg-gray-50">
+<tr>
+<th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">标题</th>
+<th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">封面图片</th>
+<th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">发布时间</th>
+<th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">所属分类</th>
+<th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">音频播放</th>
+<th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+</tr>
+</thead>
+<tbody class="bg-white divide-y divide-gray-200">
+<tr>
+<td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">新时代爱国主义教育实践路径研究</td>
+<td class="px-6 py-4">
+<div class="flex -space-x-2">
+<img src="https://ai-public.mastergo.com/ai/img_res/34d94123c3afc7598515eedf0bd7873d.jpg" alt="封面图1" class="w-10 h-10 object-cover rounded-md border-2 border-white">
+<img src="https://ai-public.mastergo.com/ai/img_res/2e1808b3debb1a42714f3dee640c38e6.jpg" alt="封面图2" class="w-10 h-10 object-cover rounded-md border-2 border-white">
+<img src="https://ai-public.mastergo.com/ai/img_res/c3bfd0785c90efe2b8af4851c423d3a4.jpg" alt="封面图3" class="w-10 h-10 object-cover rounded-md border-2 border-white">
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2023-10-15</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">爱国主义教育</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+已启用
+</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<a href="#" class="text-indigo-600 hover:text-indigo-900 mr-3 edit-btn">编辑</a>
+<a href="#" class="text-red-600 hover:text-red-900 mr-3">删除</a>
+<a href="#" class="text-blue-600 hover:text-blue-900 preview-btn">预览</a>
+</td>
+</tr>
+<tr>
+<td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">红色旅游发展现状与前景展望</td>
+<td class="px-6 py-4">
+<div class="flex -space-x-2">
+<img src="https://ai-public.mastergo.com/ai/img_res/e0ec79e734ff27b216ba4563d9ed7202.jpg" alt="封面图1" class="w-10 h-10 object-cover rounded-md border-2 border-white">
+<img src="https://ai-public.mastergo.com/ai/img_res/c0ad98c9c726bcc6183e2f530b87988e.jpg" alt="封面图2" class="w-10 h-10 object-cover rounded-md border-2 border-white">
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2023-09-22</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">红色文旅</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+未启用
+</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<a href="#" class="text-indigo-600 hover:text-indigo-900 mr-3 edit-btn">编辑</a>
+<a href="#" class="text-red-600 hover:text-red-900 mr-3">删除</a>
+<a href="#" class="text-blue-600 hover:text-blue-900 preview-btn">预览</a>
+</td>
+</tr>
+<tr>
+<td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">传承红色基因 弘扬革命精神</td>
+<td class="px-6 py-4">
+<div class="flex -space-x-2">
+<img src="https://ai-public.mastergo.com/ai/img_res/6c79a5394e4b105418a4212e5087da30.jpg" alt="封面图1" class="w-10 h-10 object-cover rounded-md border-2 border-white">
+<img src="https://ai-public.mastergo.com/ai/img_res/03cabfcf1fe9c46fd6b5b99fbcc90aca.jpg" alt="封面图2" class="w-10 h-10 object-cover rounded-md border-2 border-white">
+<img src="https://ai-public.mastergo.com/ai/img_res/cdef06ed7f872e7fc03178faadb8a4f5.jpg" alt="封面图3" class="w-10 h-10 object-cover rounded-md border-2 border-white">
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2023-08-30</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">红色文化</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+已启用
+</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<a href="#" class="text-indigo-600 hover:text-indigo-900 mr-3 edit-btn">编辑</a>
+<a href="#" class="text-red-600 hover:text-red-900 mr-3">删除</a>
+<a href="#" class="text-blue-600 hover:text-blue-900 preview-btn">预览</a>
+</td>
+</tr>
+</tbody>
+</table>
+<!-- 分页 -->
+<div class="bg-white px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+<div class="text-sm text-gray-700">
+显示第 <span class="font-medium">1</span> 到 <span class="font-medium">3</span> 条结果，共 <span class="font-medium">3</span> 条
+</div>
+<div class="flex space-x-2">
+<button class="!rounded-button whitespace-nowrap px-3 py-1 border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors duration-200 disabled:opacity-50" disabled>&laquo;</button>
+<button class="!rounded-button whitespace-nowrap px-3 py-1 bg-primary text-white hover:bg-blue-700 transition-colors duration-200">1</button>
+<button class="!rounded-button whitespace-nowrap px-3 py-1 border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors duration-200">&raquo;</button>
+</div>
+</div>
+</div>
+<!-- 图表统计区 -->
+<div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- 内容发布趋势 -->
+<div class="bg-white p-6 rounded-xl shadow-sm">
+<h3 class="text-lg font-semibold text-gray-800 mb-4">近七天内容发布趋势</h3>
+<div id="publishTrendChart" style="height: 300px;"></div>
+</div>
+<!-- 分类访问量 -->
+<div class="bg-white p-6 rounded-xl shadow-sm">
+<h3 class="text-lg font-semibold text-gray-800 mb-4">不同分类访问量对比</h3>
+<div id="categoryVisitChart" style="height: 300px;"></div>
+</div>
+</div>
+<!-- 积分规则设置 -->
+<div class="mt-8 bg-white p-6 rounded-xl shadow-sm">
+<h3 class="text-lg font-semibold text-gray-800 mb-4">用户积分规则配置</h3>
+<div class="space-y-4">
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">观看党建相关内容累计达（分钟）可获得积分</label>
+<input type="number" value="10" class="w-32 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">每次达标可获得积分数</label>
+<input type="number" value="5" class="w-32 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+</div>
+<div class="pt-4">
+<button class="!rounded-button whitespace-nowrap px-4 py-2 bg-primary text-white hover:bg-blue-700 transition-colors duration-200">保存设置</button>
+</div>
+</div>
+</div>
+<!-- Edit Modal -->
+<div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+<div class="bg-white rounded-xl w-3/4 max-w-4xl max-h-[90vh] overflow-y-auto">
+<div class="p-6">
+<div class="flex justify-between items-center mb-4">
+<h3 class="text-xl font-semibold">编辑党建引领内容</h3>
+<button id="closeEditModal" class="text-gray-500 hover:text-gray-700">
+<i class="fas fa-times"></i>
+</button>
+</div>
+<form class="space-y-4">
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">标题</label>
+<input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" value="新时代爱国主义教育实践路径研究">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">分类</label>
+<select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
+<option>爱国主义教育</option>
+<option>红色文旅</option>
+<option>红色文化</option>
+<option>治国理论</option>
+</select>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">内容</label>
+<div class="border border-gray-300 rounded-md">
+<div id="editorToolbar" class="flex flex-wrap items-center p-2 border-b border-gray-300 bg-gray-50">
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="bold" title="粗体">
+<i class="fas fa-bold"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="italic" title="斜体">
+<i class="fas fa-italic"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="underline" title="下划线">
+<i class="fas fa-underline"></i>
+</button>
+<div class="border-l border-gray-300 mx-1 h-6 self-center"></div>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="formatBlock" data-value="<p>" title="段落">
+<i class="fas fa-paragraph"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="formatBlock" data-value="<h1>" title="标题1">
+H1
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="formatBlock" data-value="<h2>" title="标题2">
+H2
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="formatBlock" data-value="<h3>" title="标题3">
+H3
+</button>
+<div class="border-l border-gray-300 mx-1 h-6 self-center"></div>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="justifyLeft" title="左对齐">
+<i class="fas fa-align-left"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="justifyCenter" title="居中对齐">
+<i class="fas fa-align-center"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="justifyRight" title="右对齐">
+<i class="fas fa-align-right"></i>
+</button>
+<div class="border-l border-gray-300 mx-1 h-6 self-center"></div>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="insertUnorderedList" title="项目符号">
+<i class="fas fa-list-ul"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="insertOrderedList" title="编号">
+<i class="fas fa-list-ol"></i>
+</button>
+<div class="border-l border-gray-300 mx-1 h-6 self-center"></div>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="foreColor" data-value="#1E40AF" title="文字颜色">
+<i class="fas fa-font"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="insertImage" title="插入图片">
+<i class="fas fa-image"></i>
+</button>
+</div>
+<div id="editor" class="min-h-[200px] p-4 focus:outline-none" contenteditable="true">
+<p>爱国主义是中华民族精神的核心，是推动我国社会历史前进的强大动力。新时代加强爱国主义教育，对于振奋民族精神、凝聚全民族力量，决胜全面建成小康社会，夺取新时代中国特色社会主义伟大胜利，实现中华民族伟大复兴的中国梦，具有重大而深远的意义。</p>
+</div>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">音频文件</label>
+<div class="flex items-center space-x-2">
+<div class="border border-gray-300 rounded-md px-4 py-2 flex items-center">
+<i class="fas fa-music text-gray-500 mr-2"></i>
+<span class="text-sm">audio_file.mp3</span>
+</div>
+<button class="!rounded-button whitespace-nowrap px-3 py-2 border border-gray-300 text-gray-700 hover:bg-gray-50">重新上传</button>
+</div>
+</div>
+<div class="flex justify-end space-x-3 pt-4">
+<button type="button" id="cancelEdit" class="!rounded-button whitespace-nowrap px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-50">取消</button>
+<button type="submit" class="!rounded-button whitespace-nowrap px-4 py-2 bg-primary text-white hover:bg-blue-700">保存</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+<!-- Preview Modal -->
+<div id="previewModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+<div class="bg-white rounded-xl w-3/4 max-w-4xl max-h-[90vh] overflow-y-auto">
+<div class="p-6">
+<div class="flex justify-between items-center mb-4">
+<h3 class="text-xl font-semibold">预览党建引领内容</h3>
+<button id="closePreviewModal" class="text-gray-500 hover:text-gray-700">
+<i class="fas fa-times"></i>
+</button>
+</div>
+<div class="space-y-4">
+<h2 class="text-2xl font-bold">新时代爱国主义教育实践路径研究</h2>
+<div class="flex items-center text-sm text-gray-500 space-x-4">
+<span>发布时间: 2023-10-15</span>
+<span>分类: 爱国主义教育</span>
+</div>
+<div class="flex -space-x-2 my-4">
+<img src="https://ai-public.mastergo.com/ai/img_res/50d1a544dbc9a0a01f3eab87236dab43.jpg" alt="封面图" class="w-32 h-20 object-cover rounded-md border-2 border-white">
+<img src="https://ai-public.mastergo.com/ai/img_res/b0be80a8247ef3734bf742362300a591.jpg" alt="封面图" class="w-32 h-20 object-cover rounded-md border-2 border-white">
+<img src="https://ai-public.mastergo.com/ai/img_res/e00d286da70f2a83978f98193eef0c04.jpg" alt="封面图" class="w-32 h-20 object-cover rounded-md border-2 border-white">
+</div>
+<div class="prose max-w-none">
+<p>爱国主义是中华民族精神的核心，是推动我国社会历史前进的强大动力。新时代加强爱国主义教育，对于振奋民族精神、凝聚全民族力量，决胜全面建成小康社会，夺取新时代中国特色社会主义伟大胜利，实现中华民族伟大复兴的中国梦，具有重大而深远的意义。</p>
+<p>在新时代背景下，爱国主义教育需要与时俱进，创新方式方法。要充分发挥课堂教学的主渠道作用，将爱国主义精神贯穿于学校教育全过程。同时，要注重实践养成，通过参观纪念馆、参加志愿服务等形式，增强爱国主义教育的实效性。</p>
+</div>
+<div class="mt-6 p-4 bg-blue-50 rounded-lg">
+<div class="flex items-center">
+<i class="fas fa-music text-primary mr-2"></i>
+<span class="font-medium">音频内容</span>
+</div>
+<div class="mt-2 flex items-center space-x-4">
+<button class="!rounded-button whitespace-nowrap w-10 h-10 flex items-center justify-center bg-primary text-white hover:bg-blue-700">
+<i class="fas fa-play"></i>
+</button>
+<span class="text-sm">00:00 / 15:30</span>
+<input type="range" min="0" max="100" value="0" class="flex-1">
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Add Content Modal -->
+<div id="addContentModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+<div class="bg-white rounded-xl w-3/4 max-w-4xl max-h-[90vh] overflow-y-auto">
+<div class="p-6">
+<div class="flex justify-between items-center mb-4">
+<h3 class="text-xl font-semibold">新增党建引领内容</h3>
+<button id="closeAddModal" class="text-gray-500 hover:text-gray-700">
+<i class="fas fa-times"></i>
+</button>
+</div>
+<form class="space-y-4">
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">标题</label>
+<input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" placeholder="请输入标题">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">分类</label>
+<select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary">
+<option value="">请选择分类</option>
+<option>爱国主义教育</option>
+<option>红色文旅</option>
+<option>红色文化</option>
+<option>治国理论</option>
+</select>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">内容</label>
+<div class="border border-gray-300 rounded-md">
+<div id="addEditorToolbar" class="flex flex-wrap items-center p-2 border-b border-gray-300 bg-gray-50">
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="bold" title="粗体">
+<i class="fas fa-bold"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="italic" title="斜体">
+<i class="fas fa-italic"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="underline" title="下划线">
+<i class="fas fa-underline"></i>
+</button>
+<div class="border-l border-gray-300 mx-1 h-6 self-center"></div>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="formatBlock" data-value="<p>" title="段落">
+<i class="fas fa-paragraph"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="formatBlock" data-value="<h1>" title="标题1">
+H1
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="formatBlock" data-value="<h2>" title="标题2">
+H2
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="formatBlock" data-value="<h3>" title="标题3">
+H3
+</button>
+<div class="border-l border-gray-300 mx-1 h-6 self-center"></div>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="justifyLeft" title="左对齐">
+<i class="fas fa-align-left"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="justifyCenter" title="居中对齐">
+<i class="fas fa-align-center"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="justifyRight" title="右对齐">
+<i class="fas fa-align-right"></i>
+</button>
+<div class="border-l border-gray-300 mx-1 h-6 self-center"></div>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="insertUnorderedList" title="项目符号">
+<i class="fas fa-list-ul"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="insertOrderedList" title="编号">
+<i class="fas fa-list-ol"></i>
+</button>
+<div class="border-l border-gray-300 mx-1 h-6 self-center"></div>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="foreColor" data-value="#1E40AF" title="文字颜色">
+<i class="fas fa-font"></i>
+</button>
+<button type="button" class="toolbar-btn !rounded-button p-2 m-1 text-gray-700 hover:bg-gray-200" data-command="insertImage" title="插入图片">
+<i class="fas fa-image"></i>
+</button>
+</div>
+<div id="addEditor" class="min-h-[200px] p-4 focus:outline-none" contenteditable="true" placeholder="请输入内容"></div>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">音频文件</label>
+<div class="flex items-center space-x-2">
+<button class="!rounded-button whitespace-nowrap px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-50 flex items-center">
+<i class="fas fa-upload mr-2"></i>
+上传音频
+</button>
+<span class="text-sm text-gray-500">支持 MP3 格式</span>
+</div>
+</div>
+<div class="flex justify-end space-x-3 pt-4">
+<button type="button" id="cancelAdd" class="!rounded-button whitespace-nowrap px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-50">取消</button>
+<button type="submit" class="!rounded-button whitespace-nowrap px-4 py-2 bg-primary text-white hover:bg-blue-700">保存</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</main>
+<script>
+// 初始化图表
+const publishTrendChart = echarts.init(document.getElementById('publishTrendChart'));
+const categoryVisitChart = echarts.init(document.getElementById('categoryVisitChart'));
+// 发布趋势数据
+const publishOption = {
+tooltip: {
+trigger: 'axis'
+},
+xAxis: {
+type: 'category',
+data: ['10-09', '10-10', '10-11', '10-12', '10-13', '10-14', '10-15']
+},
+yAxis: {
+type: 'value'
+},
+series: [{
+data: [2, 3, 1, 4, 2, 3, 5],
+type: 'line',
+smooth: true,
+itemStyle: { color: '#1E40AF' },
+areaStyle: { opacity: 0.1 }
+}],
+animation: false
+};
+// 分类访问量数据
+const categoryOption = {
+tooltip: {
+trigger: 'axis',
+axisPointer: {
+type: 'shadow'
+}
+},
+xAxis: {
+type: 'category',
+data: ['爱国主义教育', '红色文旅', '红色文化', '治国理论']
+},
+yAxis: {
+type: 'value'
+},
+series: [{
+data: [120, 85, 98, 67],
+type: 'bar',
+itemStyle: { color: '#1E40AF' }
+}],
+animation: false
+};
+publishTrendChart.setOption(publishOption);
+categoryVisitChart.setOption(categoryOption);
+// 响应式处理
+window.addEventListener('resize', () => {
+publishTrendChart.resize();
+categoryVisitChart.resize();
+});
+// Modal functionality
+document.addEventListener('DOMContentLoaded', function() {
+// Edit modal
+const editButtons = document.querySelectorAll('.edit-btn');
+const editModal = document.getElementById('editModal');
+const closeEditModal = document.getElementById('closeEditModal');
+const cancelEdit = document.getElementById('cancelEdit');
+editButtons.forEach(button => {
+button.addEventListener('click', function(e) {
+e.preventDefault();
+editModal.classList.remove('hidden');
+});
+});
+closeEditModal.addEventListener('click', () => {
+editModal.classList.add('hidden');
+});
+cancelEdit.addEventListener('click', () => {
+editModal.classList.add('hidden');
+});
+// Preview modal
+const previewButtons = document.querySelectorAll('.preview-btn');
+const previewModal = document.getElementById('previewModal');
+const closePreviewModal = document.getElementById('closePreviewModal');
+previewButtons.forEach(button => {
+button.addEventListener('click', function(e) {
+e.preventDefault();
+previewModal.classList.remove('hidden');
+});
+});
+closePreviewModal.addEventListener('click', () => {
+previewModal.classList.add('hidden');
+});
+// Add content modal
+const addContentBtn = document.getElementById('addContentBtn');
+const addContentModal = document.getElementById('addContentModal');
+const closeAddModal = document.getElementById('closeAddModal');
+const cancelAdd = document.getElementById('cancelAdd');
+addContentBtn.addEventListener('click', function(e) {
+e.preventDefault();
+addContentModal.classList.remove('hidden');
+});
+closeAddModal.addEventListener('click', () => {
+addContentModal.classList.add('hidden');
+});
+cancelAdd.addEventListener('click', () => {
+addContentModal.classList.add('hidden');
+});
+// Close modals when clicking outside
+window.addEventListener('click', function(e) {
+if (e.target === editModal) {
+editModal.classList.add('hidden');
+}
+if (e.target === previewModal) {
+previewModal.classList.add('hidden');
+}
+if (e.target === addContentModal) {
+addContentModal.classList.add('hidden');
+}
+});
+// Rich Text Editor Functionality
+function initEditor(toolbarId, editorId) {
+const toolbar = document.getElementById(toolbarId);
+const editor = document.getElementById(editorId);
+if (!toolbar || !editor) return;
+toolbar.addEventListener('click', function(e) {
+if (e.target.closest('.toolbar-btn')) {
+const btn = e.target.closest('.toolbar-btn');
+const command = btn.getAttribute('data-command');
+const value = btn.getAttribute('data-value') || false;
+editor.focus();
+if (command === 'foreColor' || command === 'backColor') {
+document.execCommand(command, false, value);
+} else if (command === 'formatBlock') {
+document.execCommand(command, false, value);
+} else if (command === 'insertImage') {
+const url = prompt('请输入图片URL:');
+if (url) {
+document.execCommand('insertImage', false, url);
+}
+} else {
+document.execCommand(command, false, value);
+}
+updateToolbarActiveStates(toolbar, editor);
+}
+});
+editor.addEventListener('keyup', () => updateToolbarActiveStates(toolbar, editor));
+editor.addEventListener('mouseup', () => updateToolbarActiveStates(toolbar, editor));
+}
+function updateToolbarActiveStates(toolbar, editor) {
+const buttons = toolbar.querySelectorAll('.toolbar-btn');
+buttons.forEach(btn => {
+const command = btn.getAttribute('data-command');
+let isActive = false;
+switch(command) {
+case 'bold':
+isActive = document.queryCommandState('bold');
+break;
+case 'italic':
+isActive = document.queryCommandState('italic');
+break;
+case 'underline':
+isActive = document.queryCommandState('underline');
+break;
+case 'justifyLeft':
+isActive = document.queryCommandState('justifyLeft');
+break;
+case 'justifyCenter':
+isActive = document.queryCommandState('justifyCenter');
+break;
+case 'justifyRight':
+isActive = document.queryCommandState('justifyRight');
+break;
+}
+btn.classList.toggle('active', isActive);
+});
+}
+// Initialize editors
+initEditor('editorToolbar', 'editor');
+initEditor('addEditorToolbar', 'addEditor');
+});
+</script>
+</body>
+</html>
